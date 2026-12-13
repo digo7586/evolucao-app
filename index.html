@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06121f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>EVOLUÇÃO — sua vida em jogo</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#06121f;--bg2:#0a1c30;--card:#0d2338;--card2:#102a44;--line:#1b3a5c;--txt:#eaf4ff;--mut:#8fb3d9;--cy:#22d3ee;--bl:#2563eb;--gold:#fbbf24;--grn:#34d399;--red:#fb7185;--pur:#a78bfa}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#123a63 0,transparent 60%),radial-gradient(700px 400px at -10% 10%,#0e2c4d 0,transparent 55%),var(--bg);color:var(--txt);padding-bottom:86px}
+header{padding:20px 18px 6px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:26px;font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,#fff,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:12px;letter-spacing:1px}
+.coins{background:linear-gradient(135deg,#3a2c07,#57430a);border:1px solid #8a6d1f;color:var(--gold);padding:8px 14px;border-radius:999px;font-weight:800}
+main{padding:10px 16px;max-width:560px;margin:0 auto}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+h2{font-size:15px;margin:0 0 12px;letter-spacing:1px;text-transform:uppercase;color:var(--cy)}
+.hero{display:flex;gap:16px;align-items:center}
+.ring{width:104px;height:104px;flex:0 0 104px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-size:30px}.ring span{font-size:10px;color:var(--mut);letter-spacing:2px}
+.bar{height:10px;background:#0a1a2c;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--bl),var(--cy));border-radius:99px;transition:width .6s}
+.bar.gold i{background:linear-gradient(90deg,#d97706,var(--gold))}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mut{color:var(--mut);font-size:13px}.small{font-size:12px}
+.areas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.area{background:#0a1f35;border:1px solid var(--line);border-radius:16px;padding:12px}
+.area b{font-size:14px}
+.item{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid #14304f}
+.item:last-child{border-bottom:0}
+.check{width:30px;height:30px;border-radius:10px;border:2px solid var(--cy);background:transparent;color:#04121f;font-size:17px;font-weight:900;flex:0 0 30px;cursor:pointer}
+.done .check{background:linear-gradient(135deg,var(--cy),var(--grn));border-color:transparent}
+.done .t{text-decoration:line-through;color:var(--mut)}
+.t{flex:1}.xp{color:var(--gold);font-weight:800;font-size:13px;white-space:nowrap}
+button.btn{background:linear-gradient(135deg,var(--bl),var(--cy));color:#fff;border:0;padding:12px 16px;border-radius:14px;font-weight:800;cursor:pointer;font-size:14px}
+button.ghost{background:#0a1f35;color:var(--cy);border:1px solid var(--line);padding:10px 14px;border-radius:14px;font-weight:700;cursor:pointer}
+button.danger{background:transparent;color:var(--red);border:1px solid #5c2434;padding:10px 14px;border-radius:14px;cursor:pointer}
+input,select{background:#081a2e;border:1px solid var(--line);color:var(--txt);padding:11px;border-radius:12px;width:100%;font-size:15px}
+.form{display:grid;gap:8px;margin-top:10px}.form2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cups{display:flex;gap:6px;flex-wrap:wrap}
+.cup{width:38px;height:46px;border:2px solid var(--line);border-radius:6px 6px 12px 12px;background:#081a2e;cursor:pointer;position:relative;overflow:hidden}
+.cup.full{border-color:var(--cy)}.cup.full:after{content:'';position:absolute;left:0;right:0;bottom:0;height:78%;background:linear-gradient(180deg,#67e8f9,#0284c7)}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(6,18,31,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:10px 2px 12px;font-size:11px;font-weight:700;cursor:pointer}
+nav button.on{color:var(--cy)}nav .ic{display:block;font-size:21px;margin-bottom:2px}
+.tab{display:none}.tab.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:linear-gradient(135deg,#57430a,#3a2c07);color:var(--gold);border:1px solid #8a6d1f;padding:12px 20px;border-radius:999px;font-weight:900;opacity:0;pointer-events:none;transition:.3s;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#levelup{position:fixed;inset:0;background:rgba(3,10,18,.88);display:none;align-items:center;justify-content:center;z-index:60;text-align:center}
+#levelup.show{display:flex}
+#levelup .box{animation:pop .5s}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.confetti{position:fixed;width:9px;height:14px;z-index:70;pointer-events:none;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+.grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.day{background:#0a1f35;border:1px solid var(--line);border-radius:12px;padding:8px 2px;font-size:11px}
+.day.today{border-color:var(--cy);color:var(--cy);font-weight:800}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;background:#0a1f35;border:1px solid var(--line);font-size:12px;margin:2px}
+.badge.on{border-color:var(--gold);color:var(--gold)}
+canvas{width:100%;height:140px}
+.del{background:none;border:0;color:var(--red);font-size:17px;cursor:pointer}
+.frase{background:linear-gradient(160deg,#2a1a05,#14102a);border:1px solid #8a6d1f;border-radius:20px;padding:20px;margin:12px 0;text-align:center}
+.frase p{font-size:20px;font-weight:800;line-height:1.45;margin:10px 0}
+.frase .tag{color:var(--gold);letter-spacing:3px;font-size:11px;font-weight:900}
+.streak{display:flex;gap:10px;align-items:center}
+.streak .fire{font-size:40px}
+.frz{font-size:20px;letter-spacing:2px}
+.obj{font-size:17px;font-weight:800;line-height:1.4}
+.prazo{color:var(--gold);font-size:12px;font-weight:700}
+.jewels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.jewel{background:#0a1f35;border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}
+.jewel .jname{font-weight:800;font-size:13px;margin-top:4px}
+.jewel.locked{filter:grayscale(1);opacity:.45}
+.jewel.unlocked{box-shadow:0 0 18px -4px var(--jc,#22d3ee);border-color:var(--jc,#22d3ee)}
+.jewel.current{outline:2px solid var(--gold);animation:jewelPulse 1.6s ease-in-out infinite}
+@keyframes jewelPulse{0%,100%{box-shadow:0 0 10px -2px var(--gold)}50%{box-shadow:0 0 26px 2px var(--gold)}}
+.jewelIcon{display:inline-block;filter:drop-shadow(0 0 8px var(--jc,transparent))}
+#jewelup{position:fixed;inset:0;background:rgba(3,10,18,.9);display:none;align-items:center;justify-content:center;z-index:65;text-align:center;padding:20px}
+#jewelup.show{display:flex}
+#jewelup .box{animation:pop .5s}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="logo">EVOLUÇÃO</div><div class="sub">SUA VIDA EM JOGO</div></div>
+  <div class="coins">🪙 <span id="coins">0</span></div>
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="toast"></div>
+<div id="jewelup"><div class="box"><div class="tag" style="color:var(--gold);letter-spacing:3px;font-size:12px;font-weight:900">💎 NOVA JOIA DESBLOQUEADA</div><div id="jewelIconBig" style="margin:14px 0"></div><h1 id="jewelName" style="color:var(--gold);margin:6px"></h1><p id="jewelTxt" class="mut"></p><button class="btn" onclick="closeJewel()">Coletar e continuar 🔥</button></div></div>
+<div id="levelup"><div class="box"><div style="font-size:64px">🏆</div><h1 style="color:var(--gold);margin:6px">LEVEL UP!</h1><p id="luTxt" class="mut"></p><button class="btn" onclick="document.getElementById('levelup').classList.remove('show')">Continuar evoluindo</button></div></div>
+
+<script>
+const KEY='evolucao-v1';
+const AREAS=[['disciplina','🎯 Disciplina'],['corpo','💪 Corpo'],['mente','🧠 Mente'],['espiritual','✝️ Espiritual'],['negocios','💼 Negócios'],['financas','💰 Finanças'],['familia','👨‍👩‍👧 Família']];
+const JOIAS=[
+ {id:'madeira',name:'Madeira',days:3,color:'#b07a45',light:'#d9a066',dark:'#7c4f24',xp:25,coins:15},
+ {id:'pedra',name:'Pedra',days:7,color:'#9aa5b1',light:'#cbd5e1',dark:'#64748b',xp:50,coins:30},
+ {id:'bronze',name:'Bronze',days:14,color:'#cd7f32',light:'#eda45c',dark:'#8c4f16',xp:100,coins:60},
+ {id:'prata',name:'Prata',days:21,color:'#d7dee8',light:'#ffffff',dark:'#94a3b8',xp:150,coins:90},
+ {id:'ouro',name:'Ouro',days:30,color:'#fbbf24',light:'#fde68a',dark:'#d97706',xp:250,coins:150},
+ {id:'esmeralda',name:'Esmeralda',days:45,color:'#10b981',light:'#6ee7b7',dark:'#047857',xp:400,coins:240},
+ {id:'safira',name:'Safira',days:60,color:'#3b82f6',light:'#93c5fd',dark:'#1d4ed8',xp:600,coins:360},
+ {id:'rubi',name:'Rubi',days:90,color:'#ef4444',light:'#fca5a5',dark:'#b91c1c',xp:900,coins:540},
+ {id:'diamante',name:'Diamante',days:120,color:'#a5f3fc',light:'#ffffff',dark:'#22d3ee',xp:1400,coins:840},
+ {id:'diamante-negro',name:'Diamante Negro',days:180,color:'#4b5563',light:'#9ca3af',dark:'#111827',xp:2200,coins:1320},
+ {id:'obsidiana',name:'Obsidiana Lendária',days:365,color:'#7c3aed',light:'#c4b5fd',dark:'#2e1065',xp:5000,coins:3000}];
+const RANKS=['Iniciante','Aprendiz','Guerreiro','Focado','Imparável','Elite','Lenda','EVOLUÇÃO'];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const weekKey=()=>{const d=new Date();const one=new Date(d.getFullYear(),0,1);return d.getFullYear()+'-S'+Math.ceil(((d-one)/864e5+one.getDay()+1)/7)};
+const fmt=n=>'R$ '+Number(n||0).toFixed(2).replace('.',',');
+const FRASES=["O dia que você ignora hoje é o arrependimento que você carrega amanhã. Levante e faça.", "Ninguém vem te salvar. E essa é a melhor notícia: o poder sempre esteve nas suas mãos.", "Daqui a um ano, você vai desejar ter começado hoje. Não negocie com a preguiça.", "A sua filha vai lembrar do pai que você foi, não das desculpas que você deu.", "Cada dia sem disciplina é um voto na versão de você que você diz odiar.", "O medo de falhar passa. O medo de nunca ter tentado fica para sempre.", "Você não está cansado, está sem propósito no dia. Defina o alvo e o corpo obedece.", "A dor do treino dura uma hora. A dor de olhar no espelho e não se reconhecer dura anos.", "Deus te deu o dia. O que você faz com ele é a sua resposta.", "Enquanto você adia, alguém com menos talento está fazendo. E vencendo.", "O relógio não para para a sua dúvida. Ele só cobra.", "Disciplina é fazer o que precisa ser feito mesmo quando ninguém está olhando. Principalmente aí.", "Você já sobreviveu a todos os seus piores dias. Não é hoje que você desiste.", "A ofensiva não se quebra num dia ruim. Ela se quebra na decisão de não voltar.", "Seu futuro eu está te observando agora. Faça ele agradecer, não lamentar.", "Dinheiro sem controle some. Tempo sem controle também. Controle os dois hoje.", "Orar sem agir é pedir a Deus o que Ele já te deu forças para fazer.", "O corpo que você quer está escondido atrás dos dias que você não quer treinar.", "Cliente não aparece para quem espera. Aparece para quem prospecta todo dia.", "A leitura de hoje é a ideia que paga as contas de amanhã.", "Você não precisa de motivação. Precisa de um compromisso que não se quebra.", "Cada copo de água, cada refeição certa, é um tijolo. A casa dos 70 kg se constrói assim.", "A família não precisa do seu resto de energia. Precisa da sua presença inteira.", "Quem domina a manhã, domina o dia. Quem domina o dia, domina a vida.", "O pecado da omissão também cobra juros. Faça o bem que você sabe que deve fazer.", "Não compare seu capítulo 1 com o capítulo 20 de ninguém. Escreva o seu hoje.", "A desculpa de hoje vira o hábito de amanhã. Corte agora.", "Você prometeu para si mesmo. Quebrar promessa própria é o começo de não confiar em si.", "Fé sem obra é desejo. Levante, ore e trabalhe.", "O mercado não premia intenção. Premia quem aparece, oferece e entrega.", "Seu nome vale mais que seu saldo. Proteja os dois com disciplina.", "Um dia perdido parece pouco. Trezentos e sessenta e cinco viram uma vida perdida.", "A força não vem do que você consegue fazer. Vem de vencer o que você achava que não conseguia.", "Hoje é o único dia que você tem. Ontem já foi, amanhã é promessa. Aja hoje.", "Não espere se sentir pronto. Pronto é quem começa tremendo e continua.", "A zona de conforto é um lugar bonito onde nada cresce. Saia dela hoje.", "Cada entrega feita com capricho é propaganda do homem que você está se tornando.", "O inglês que você estuda hoje é a porta que se abre quando você menos espera.", "Guardar dinheiro é dizer não para o agora e sim para a sua liberdade.", "A sua esposa merece a melhor versão de você, não a versão cansada de desculpas.", "Deus não te chamou para uma vida morna. Ferve ou assume que escolheu o morno.", "O treino que você pula hoje não volta. Ele vira distância até a meta.", "Quem planta todo dia não teme a colheita. Plante hoje.", "A mente que você alimenta com lixo produz uma vida de lixo. Escolha o alimento.", "Não é falta de tempo. É falta de prioridade. E prioridade se prova no relógio.", "A ofensiva é um espelho: ela mostra quem você é quando ninguém obriga.", "Você pode descansar quando terminar. Não confunda pausa com desistência.", "O medo que você sente é o tamanho do que está do outro lado. Atravesse.", "Seja o homem que a sua filha vai apontar e dizer: aquele é meu pai, ele nunca desistiu.", "Pequeno todo dia vence grande de vez em quando. Faça o pequeno de hoje.", "A conta chega para todo mundo. Que a sua chegue com você preparado.", "Não peça uma vida mais fácil. Peça ombros mais fortes, e treine para tê-los.", "O que você faz nas primeiras horas decide quem você é nas últimas.", "Vender é servir. Quem tem vergonha de oferecer, tem vergonha de ajudar.", "A Bíblia fechada não muda ninguém. Abra, leia e obedeça hoje.", "Seu corpo é o único lugar onde você vai morar a vida toda. Cuide da casa.", "A procrastinação é um ladrão educado: ela só pede mais um dia, todo dia.", "Você não controla o resultado, controla o esforço. Entregue o esforço inteiro hoje.", "Homem de verdade não foge do desconforto. Ele o usa como ferramenta.", "A meta não se aproxima de quem só olha para ela. Dê o passo de hoje.", "Cada real guardado é um soldado trabalhando pela sua família enquanto você dorme.", "O dia perfeito não existe. Existe o dia feito. Faça o de hoje.", "Se a sua fé não muda a sua agenda, ela ainda não mudou você.", "Daqui a dez anos, você será o resultado do que repetir hoje. Escolha bem a repetição.", "Não há cordas em você. Mas há correntes que você mesmo aceita. Quebre uma hoje."];
+const OBJ_PADRAO={disciplina:'Ser um homem de palavra: cumprir o que prometo, todos os dias',corpo:'Chegar a 70 kg forte e saudável',mente:'Aprender inglês e crescer em conhecimento todo dia',espiritual:'Andar com Deus: Bíblia, oração e obediência diária',negocios:'Viver dos meus sistemas: primeiro cliente pagante e depois escalar',financas:'Controlar o dinheiro e construir reserva para a família',familia:'Ser presente: marido e pai que a Carine e a Lara merecem'};
+function missoesPadrao(){return [
+ {id:101,name:'Cumprir a rotina do dia sem adiar',area:'disciplina',xp:15,freq:'diaria',doneKey:''},
+ {id:102,name:'Planejar a semana no domingo',area:'disciplina',xp:25,freq:'semanal',doneKey:''},
+ {id:103,name:'Treinar ou caminhar 30 min',area:'corpo',xp:20,freq:'diaria',doneKey:''},
+ {id:104,name:'3 treinos na semana (seg/qua/sex)',area:'corpo',xp:40,freq:'semanal',doneKey:''},
+ {id:105,name:'Inglês 15 min + ler 10 páginas',area:'mente',xp:15,freq:'diaria',doneKey:''},
+ {id:106,name:'Terminar um capítulo ou curso',area:'mente',xp:30,freq:'semanal',doneKey:''},
+ {id:107,name:'Ler a Bíblia e orar',area:'espiritual',xp:15,freq:'diaria',doneKey:''},
+ {id:108,name:'Igreja e servir alguém',area:'espiritual',xp:30,freq:'semanal',doneKey:''},
+ {id:109,name:'Prospectar 1 cliente',area:'negocios',xp:20,freq:'diaria',doneKey:''},
+ {id:110,name:'Publicar 3 conteúdos na semana',area:'negocios',xp:40,freq:'semanal',doneKey:''},
+ {id:111,name:'Lançar entradas e gastos do dia',area:'financas',xp:10,freq:'diaria',doneKey:''},
+ {id:112,name:'Guardar um valor na reserva',area:'financas',xp:30,freq:'semanal',doneKey:''},
+ {id:113,name:'Tempo de qualidade com Carine e Lara',area:'familia',xp:15,freq:'diaria',doneKey:''},
+ {id:114,name:'Um programa em família',area:'familia',xp:30,freq:'semanal',doneKey:''}]}
+function leiturasPadrao(){return [
+ {id:201,name:'📖 Bíblia — leitura diária',detail:'1 capítulo por dia, começando em Gênesis',pct:0,area:'espiritual'},
+ {id:202,name:'📚 Livro atual: Mais Esperto que o Diabo',detail:'10 páginas por dia',pct:0,area:'mente'},
+ {id:203,name:'🇺🇸 Inglês — estudo diário',detail:'15 min: ouvir, repetir e anotar 5 palavras',pct:0,area:'mente'}]}
+function treinosPadrao(){return [
+ {id:301,day:'Segunda 21h',name:'Treino A — Peito, ombro e tríceps',exercises:['Flexão de braço — 4 séries até perto da falha','Flexão inclinada (mãos no sofá/cadeira) — 3x12','Pike push-up (ombro) — 3x8','Mergulho entre cadeiras (tríceps) — 3x10','Prancha — 3x40s']},
+ {id:302,day:'Quarta 21h',name:'Treino B — Pernas e glúteos',exercises:['Agachamento livre — 4x15','Afundo alternado — 3x10 por perna','Agachamento búlgaro (pé no sofá) — 3x8 por perna','Elevação de panturrilha — 4x15','Ponte de glúteo — 3x15']},
+ {id:303,day:'Sexta 21h',name:'Treino C — Costas, bíceps e core',exercises:['Remada com mochila pesada — 4x12','Barra australiana (embaixo da mesa) — 3x10','Rosca com mochila/garrafas — 3x12','Superman (lombar) — 3x12','Abdominal — 3x15']}]}
+function tarefasPadrao(){return [
+ {id:401,name:'Testar o banner por loja na Konoha e na Lara',done:false},
+ {id:402,name:'Confirmar horário com a Leeh (segunda)',done:false},
+ {id:403,name:'Pesagem de segunda antes do café',done:false},
+ {id:404,name:'Organizar a semana no domingo à noite',done:false}]}
+const emDias=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function seed(){return {
+ xp:0,coins:0,areaXp:{disciplina:0,corpo:0,mente:0,espiritual:0,negocios:0,financas:0,familia:0},objectives:{...OBJ_PADRAO},areaMissions:missoesPadrao(),streak:{count:0,freezes:2,lastAccess:'',lastEarn:0},acceptedDate:'',streakMsg:'',jewels:{unlocked:{},queue:[]},
+ focus:'Fechar o primeiro cliente pagante',
+ habits:[
+  {id:1,name:'Acordar e orar / ler a Bíblia',area:'espiritual',xp:10,streak:0,last:''},
+  {id:2,name:'Entregas do dia (rota completa)',area:'negocios',xp:15,streak:0,last:''},
+  {id:3,name:'Prospectar 1 cliente',area:'negocios',xp:15,streak:0,last:''},
+  {id:4,name:'Estudar inglês 15 min',area:'mente',xp:10,streak:0,last:''},
+  {id:5,name:'Ler 10 páginas',area:'mente',xp:10,streak:0,last:''},
+  {id:6,name:'Tempo de qualidade com a família',area:'familia',xp:10,streak:0,last:''}],
+ tasks:tarefasPadrao(),readings:leiturasPadrao(),workoutPlan:treinosPadrao(),missions:[],routine:{Seg:['Entregas','Treino 21h'],Ter:['Entregas','Inglês'],Qua:['Entregas','Treino 21h'],Qui:['Entregas','Prospectar'],Sex:['Entregas','Treino 21h'],Sáb:['Família','Organizar semana'],Dom:['Igreja','Descanso']},
+ water:{date:today(),cups:0},meals:{date:today(),list:[]},workouts:[],
+ weights:[{d:today(),kg:60.5}],finance:[],goals:[
+  {id:1,name:'Chegar a 70 kg',pct:0,area:'corpo',deadline:emDias(180)},
+  {id:2,name:'Primeiro cliente pagante do Cardápio',pct:0,area:'negocios',deadline:emDias(30)},
+  {id:3,name:'Reserva de emergência',pct:0,area:'financas',deadline:emDias(180)},
+  {id:4,name:'Ler a Bíblia todos os dias por 30 dias',pct:0,area:'espiritual',deadline:emDias(30)},
+  {id:5,name:'Conversar em inglês sem travar',pct:0,area:'mente',deadline:emDias(180)},
+  {id:6,name:'30 dias de ofensiva sem quebrar',pct:0,area:'disciplina',deadline:emDias(30)},
+  {id:7,name:'Um dia inteiro só para a família por semana',pct:0,area:'familia',deadline:emDias(90)}],
+ rewards:[{id:1,name:'Pizza no fim de semana',cost:200},{id:2,name:'Uma folga sem culpa',cost:350}],
+ achievements:[],history:{},chestDate:'',seeded:true
+}}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+function migrate(){
+ if(!S.objectives)S.objectives={...OBJ_PADRAO};
+ AREAS.forEach(([k])=>{if(!(k in S.areaXp))S.areaXp[k]=0;if(!S.objectives[k])S.objectives[k]=OBJ_PADRAO[k]});
+ if(S.areaMissions===undefined)S.areaMissions=missoesPadrao();
+ S.goals.forEach(g=>{if(g.deadline===undefined)g.deadline=''});
+ if(!S.streak)S.streak={count:0,freezes:2,lastAccess:'',lastEarn:0};
+ if(S.acceptedDate===undefined)S.acceptedDate='';
+ if(S.readings===undefined)S.readings=leiturasPadrao();
+ if(S.workoutPlan===undefined)S.workoutPlan=treinosPadrao();
+ if(!S.jewels)S.jewels={unlocked:{},queue:[]};
+ if(!S.jewels.unlocked)S.jewels.unlocked={};
+ if(!Array.isArray(S.jewels.queue))S.jewels.queue=[];
+ checkStreak();checkJewels();save();
+}
+function checkStreak(){
+ const st=S.streak,t=today();
+ if(!st.lastAccess){st.count=0;st.lastAccess=t;S.streakMsg='🔥 Ofensiva em 0: aceite o dia e volte amanhã para começar a contar.';return}
+ const diff=dayDiff(st.lastAccess,t);
+ if(diff<=0)return;
+ if(diff===1){st.count++}
+ else if(diff<=3&&(diff-1)<=st.freezes){st.freezes-=(diff-1);st.count++;S.streakMsg='❄️ Você faltou '+(diff-1)+' dia(s): congelamento usado, ofensiva salva em '+st.count+' dias. Restam '+st.freezes+' ❄️'}
+ else{const old=st.count;st.count=1;st.lastEarn=0;S.streakMsg='💀 Ofensiva de '+old+' dias quebrada. Recomeçando do dia 1 — sem desculpas.'}
+ st.lastAccess=t;
+ if(st.count%7===0&&st.lastEarn!==st.count){st.lastEarn=st.count;if(st.freezes<2){st.freezes++;S.streakMsg='🔥 '+st.count+' dias de ofensiva! Você ganhou 1 congelamento ❄️ (total '+st.freezes+'/2)'}}
+}
+function currentJewel(){let cur=null;JOIAS.forEach(j=>{if(S.streak.count>=j.days)cur=j});return cur}
+function nextJewel(){return JOIAS.find(j=>S.streak.count<j.days)||null}
+function checkJewels(){
+ JOIAS.forEach(j=>{
+  if(S.streak.count>=j.days&&!S.jewels.unlocked[j.id]){
+   S.jewels.unlocked[j.id]=today();
+   S.jewels.queue.push(j.id);
+   S.xp+=j.xp;S.areaXp.disciplina=(S.areaXp.disciplina||0)+j.xp;S.coins+=j.coins;
+   S.history[today()]=(S.history[today()]||0)+j.xp;
+  }
+ });
+}
+function jewelIcon(j,size){
+ size=size||52;
+ return `<span class="jewelIcon" style="--jc:${j.color}"><svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-label="${j.name}"><polygon points="28,14 72,14 90,38 50,90 10,38" fill="${j.color}"/><polygon points="28,14 50,38 10,38" fill="${j.light}"/><polygon points="72,14 90,38 50,38" fill="${j.dark}"/><polygon points="28,14 72,14 50,38" fill="${j.light}" opacity=".75"/><polygon points="10,38 50,38 50,90" fill="${j.color}"/><polygon points="90,38 50,38 50,90" fill="${j.dark}"/><polyline points="10,38 90,38" stroke="rgba(255,255,255,.65)" stroke-width="2.5" fill="none"/><polyline points="28,14 50,38 72,14" stroke="rgba(255,255,255,.5)" stroke-width="2" fill="none"/></svg></span>`;
+}
+function jewelDashboard(){
+ const cur=currentJewel(),nxt=nextJewel(),count=S.streak.count;
+ const total=Object.keys(S.jewels.unlocked).length;
+ let inner;
+ if(cur)inner=`<div style="display:flex;gap:14px;align-items:center">${jewelIcon(cur,64)}<div style="flex:1"><div class="mut small">💎 JOIA ATUAL</div><b style="font-size:22px;color:${cur.color}">${cur.name}</b><div class="mut">${count} dias de ofensiva • coleção ${total}/${JOIAS.length}</div></div></div>`;
+ else inner=`<div style="display:flex;gap:14px;align-items:center"><div style="font-size:52px;filter:grayscale(1);opacity:.5">💎</div><div style="flex:1"><div class="mut small">💎 JOIA ATUAL</div><b style="font-size:20px">Nenhuma ainda</b><div class="mut">coleção ${total}/${JOIAS.length} — a primeira está perto</div></div></div>`;
+ if(nxt){
+  const prev=cur?cur.days:0,pct=Math.min(100,Math.round((count-prev)/(nxt.days-prev)*100));
+  inner+=`<div style="margin-top:12px"><div class="row"><span class="mut">Próxima: <b style="color:${nxt.color}">${nxt.name}</b> (${nxt.days} dias)</span><span class="xp">faltam ${nxt.days-count} dia${nxt.days-count>1?'s':''}</span></div><div class="bar gold" style="margin-top:6px"><i style="width:${pct}%"></i></div></div>`;
+ }else inner+=`<p class="mut" style="margin:10px 0 0">👑 Você alcançou a joia máxima. Agora é manter a lenda viva.</p>`;
+ inner+=`<button class="ghost" style="width:100%;margin-top:12px" onclick="tab='trofeus';render()">Ver vitrine de joias 💎</button>`;
+ return `<div class="card">${inner}</div>`;
+}
+function jewelShowcase(){
+ const cur=currentJewel(),count=S.streak.count;
+ const total=Object.keys(S.jewels.unlocked).length;
+ return `<div class="card"><h2>💎 Vitrine de joias — ${total}/${JOIAS.length}</h2>
+ <p class="mut">Joias são desbloqueadas pela <b>ofensiva diária</b> (dias seguidos entrando no app). <b>Joia conquistada é para sempre:</b> se a ofensiva zerar, ela continua na sua coleção — só a <b>joia atual</b> volta a acompanhar a nova ofensiva.</p>
+ <div class="jewels">${JOIAS.map(j=>{
+  const unlocked=!!S.jewels.unlocked[j.id],isCur=cur&&cur.id===j.id;
+  const status=isCur?'<span class="xp">⭐ ATUAL</span>':unlocked?`<span class="mut small">✅ na coleção<br>${S.jewels.unlocked[j.id].split('-').reverse().join('/')}</span>`:`<span class="mut small">🔒 ${j.days} dias<br>faltam ${j.days-count}</span>`;
+  return `<div class="jewel ${unlocked?'unlocked':'locked'} ${isCur?'current':''}" style="--jc:${j.color}">${jewelIcon(j,52)}<div class="jname" style="color:${unlocked?j.color:'inherit'}">${j.name}</div><div class="mut small">${j.days} dias</div><div style="margin-top:4px">${status}</div></div>`;
+ }).join('')}</div></div>`;
+}
+function showJewelQueue(){
+ if(!S.jewels.queue.length)return;
+ const j=JOIAS.find(x=>x.id===S.jewels.queue[0]);if(!j){S.jewels.queue.shift();save();return}
+ document.getElementById('jewelIconBig').innerHTML=jewelIcon(j,110);
+ document.getElementById('jewelName').textContent=j.name;
+ document.getElementById('jewelTxt').textContent=j.days+' dias de ofensiva! Bônus: +'+j.xp+' XP e +'+j.coins+' moedas. Essa joia é sua para sempre, mesmo se a ofensiva quebrar um dia.';
+ document.getElementById('jewelup').classList.add('show');confetti();
+}
+function closeJewel(){
+ S.jewels.queue.shift();save();
+ document.getElementById('jewelup').classList.remove('show');
+ render();
+ if(S.jewels.queue.length)setTimeout(showJewelQueue,350);
+}
+const fraseDoDia=()=>{const d=new Date();const n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return FRASES[n%FRASES.length]};
+const level=xp=>Math.floor(Math.sqrt(xp/100))+1;
+const xpFor=l=>Math.pow(l-1,2)*100;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function confetti(){for(let i=0;i<70;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.top='-20px';c.style.background=['#22d3ee','#fbbf24','#34d399','#a78bfa','#fff'][i%5];c.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
+function gain(xp,area,coins){
+ const before=level(S.xp);S.xp+=xp;if(area)S.areaXp[area]=(S.areaXp[area]||0)+xp;
+ S.coins+=(coins??Math.round(xp/2));
+ S.history[today()]=(S.history[today()]||0)+xp;
+ toast('+'+xp+' XP');save();
+ if(level(S.xp)>before){document.getElementById('luTxt').textContent='Você alcançou o nível '+level(S.xp)+' — '+RANKS[Math.min(RANKS.length-1,Math.floor(level(S.xp)/2))];document.getElementById('levelup').classList.add('show');confetti()}
+ checkAch();render();
+}
+const ACH=[['primeiro-passo','🌱 Primeiro passo',()=>S.xp>0],['100xp','⭐ 100 XP',()=>S.xp>=100],['500xp','🔥 500 XP',()=>S.xp>=500],['2000xp','👑 2000 XP',()=>S.xp>=2000],['agua','💧 Meta de água',()=>S.water.cups>=10],['treino','🏋️ Primeiro treino',()=>S.workouts.length>0],['fin','💰 Finanças em dia',()=>S.finance.length>=5],['meta','🎯 Meta concluída',()=>S.goals.some(g=>g.pct>=100)],['of7','🔥 7 dias de ofensiva',()=>S.streak&&S.streak.count>=7],['of30','👑 30 dias de ofensiva',()=>S.streak&&S.streak.count>=30]];
+function checkAch(){ACH.forEach(([id,,fn])=>{if(fn()&&!S.achievements.includes(id)){S.achievements.push(id);save()}})}
+function dailyMissions(){
+ const pool=[['Beber 2,5L de água','corpo',20],['Prospectar 1 cliente','negocios',20],['Ler a Bíblia','espiritual',15],['Inglês 15 min','mente',15],['Registrar todas as refeições','corpo',15],['Lançar gastos do dia','financas',15],['Treinar ou caminhar com o Thor','corpo',20],['Postar 1 story do trabalho','negocios',15]];
+ const d=new Date();const seedN=d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate();
+ const picks=[0,1,2].map(i=>pool[(seedN+i*3)%pool.length]);
+ if(!S.missions.length||S.missions[0].date!==today()){S.missions=picks.map((p,i)=>({id:i+1,name:p[0],area:p[1],xp:p[2],done:false,date:today()}));save()}
+}
+function rollover(){
+ if(S.water.date!==today())S.water={date:today(),cups:0};
+ if(S.meals.date!==today())S.meals={date:today(),list:[]};
+ dailyMissions();save();
+}
+let tab='inicio';
+const TABS=[['inicio','🏠','Início'],['areas','🧭','Áreas'],['missoes','⚔️','Missões'],['corpo','💪','Corpo'],['financas','💰','Finanças'],['trofeus','🏆','Troféus']];
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function chart(id,data,color){
+ const c=document.getElementById(id);if(!c||data.length<1)return;
+ const x=c.getContext('2d');c.width=c.offsetWidth*2;c.height=280;
+ const max=Math.max(...data,1),min=Math.min(...data,0);
+ x.strokeStyle=color;x.lineWidth=5;x.beginPath();
+ data.forEach((v,i)=>{const px=20+i*(c.width-40)/Math.max(1,data.length-1),py=250-((v-min)/(max-min||1))*210;i?x.lineTo(px,py):x.moveTo(px,py)});
+ x.stroke();x.fillStyle=color;
+ data.forEach((v,i)=>{const px=20+i*(c.width-40)/Math.max(1,data.length-1),py=250-((v-min)/(max-min||1))*210;x.beginPath();x.arc(px,py,7,0,7);x.fill()});
+}
+function render(){
+ rollover();
+ document.getElementById('coins').textContent=S.coins;
+ document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render()"><span class="ic">${t[1]}</span>${t[2]}</button>`).join('');
+ const L=level(S.xp),cur=xpFor(L),next=xpFor(L+1),pct=Math.min(100,Math.round((S.xp-cur)/(next-cur)*100));
+ const circ=2*Math.PI*44;
+ const kcal=S.meals.list.reduce((a,m)=>a+ +m.kcal,0),prot=S.meals.list.reduce((a,m)=>a+ +m.prot,0);
+ const month=today().slice(0,7);
+ const fin=S.finance.filter(f=>f.d.startsWith(month));
+ const saldo=fin.reduce((a,f)=>a+(f.type==='in'?+f.v:-f.v),0);
+ const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return S.history[d.toISOString().slice(0,10)]||0});
+ let h='';
+ if(tab==='inicio'){
+  if(S.streakMsg)h+=`<div class="card" style="border-color:var(--gold)"><b>${esc(S.streakMsg)}</b><div style="margin-top:8px"><button class="ghost" onclick="S.streakMsg='';save();render()">Entendi</button></div></div>`;
+  h+=`<div class="frase"><div class="tag">⚔️ FRASE DO DIA</div><p>“${esc(fraseDoDia())}”</p>${S.acceptedDate===today()?'<div class="mut">✅ Dia aceito. Agora cumpra.</div>':`<button class="btn" style="width:100%" onclick="acceptDay()">ACEITO O DIA +5 XP</button>`}</div>`;
+  h+=`<div class="card streak"><div class="fire">🔥</div><div style="flex:1"><b style="font-size:20px">${S.streak.count} dia${S.streak.count>1?'s':''} de ofensiva</b><div class="mut">Último acesso: ${S.streak.lastAccess===today()?'hoje':S.streak.lastAccess} • volte todo dia para manter</div></div><div style="text-align:center"><div class="frz">${'❄️'.repeat(S.streak.freezes)}${'⚫'.repeat(2-S.streak.freezes)}</div><div class="mut small">congelamentos ${S.streak.freezes}/2</div></div></div>`;
+  h+=jewelDashboard();
+  h+=`<div class="card hero"><div class="ring"><svg width="104" height="104"><circle cx="52" cy="52" r="44" stroke="#14304f" stroke-width="9" fill="none"/><circle cx="52" cy="52" r="44" stroke="url(#g)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-pct/100)}"/><defs><linearGradient id="g"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg><div class="c"><span>NÍVEL</span><b>${L}</b></div></div>
+  <div style="flex:1"><b style="font-size:18px">${RANKS[Math.min(RANKS.length-1,Math.floor(L/2))]}</b><div class="mut">${S.xp} XP • faltam ${next-S.xp} para o nível ${L+1}</div><div class="bar" style="margin-top:8px"><i style="width:${pct}%"></i></div>
+  <div class="mut" style="margin-top:8px">🔥 ${Object.keys(S.history).length} dias ativos • 🪙 ${S.coins} moedas</div></div></div>`;
+  h+=`<div class="card"><h2>🎯 Foco do dia</h2><div class="row"><b style="flex:1">${esc(S.focus)}</b><button class="ghost" onclick="editFocus()">Editar</button></div></div>`;
+  h+=`<div class="card"><h2>Áreas da vida</h2><div class="areas">${AREAS.map(([k,n])=>{const x=S.areaXp[k]||0,l=level(x),p=Math.round((x-xpFor(l))/(xpFor(l+1)-xpFor(l))*100);return `<div class="area"><div class="row"><b>${n}</b><span class="xp">Nv ${l}</span></div><div class="bar" style="margin-top:8px"><i style="width:${p}%"></i></div><div class="mut small">${x} XP</div></div>`}).join('')}</div></div>`;
+  h+=`<div class="card"><h2>⚔️ Missões de hoje</h2>${S.missions.map(m=>`<div class="item ${m.done?'done':''}"><button class="check" onclick="doneMission(${m.id})">${m.done?'✓':''}</button><div class="t">${esc(m.name)}</div><span class="xp">+${m.xp} XP</span></div>`).join('')}
+  ${S.missions.every(m=>m.done)&&S.chestDate!==today()?`<button class="btn" style="width:100%;margin-top:10px" onclick="openChest()">🎁 Abrir baú do dia</button>`:''}</div>`;
+  h+=`<div class="card"><h2>📈 XP da semana</h2><canvas id="chWeek"></canvas><div class="mut">Total: ${week.reduce((a,b)=>a+b,0)} XP nos últimos 7 dias</div></div>`;
+ }
+ if(tab==='areas'){
+  h+=`<div class="card"><h2>🧭 Áreas da vida</h2><p class="mut">Cada área tem um objetivo grande, metas com prazo e missões próprias. Toque em Editar para ajustar do seu jeito.</p></div>`;
+  AREAS.forEach(([k,n])=>{
+   const x=S.areaXp[k]||0,l=level(x),p=Math.round((x-xpFor(l))/(xpFor(l+1)-xpFor(l))*100);
+   const gs=S.goals.filter(g=>g.area===k);
+   const ms=S.areaMissions.filter(m=>m.area===k);
+   h+=`<div class="card"><div class="row"><h2 style="margin:0">${n}</h2><span class="xp">Nv ${l} • ${x} XP</span></div>
+   <div class="bar" style="margin:8px 0"><i style="width:${p}%"></i></div>
+   <div class="mut small">OBJETIVO</div><div class="row"><div class="obj" style="flex:1">${esc(S.objectives[k])}</div><button class="ghost" onclick="editObjective('${k}')">Editar</button></div>
+   <div class="mut small" style="margin-top:14px">METAS</div>
+   ${gs.map(g=>`<div style="margin:10px 0"><div class="row"><b>${esc(g.name)}</b><span class="xp">${g.pct}%</span></div>${g.deadline?`<div class="prazo">⏰ prazo: ${g.deadline.split('-').reverse().join('/')}</div>`:''}<div class="bar gold" style="margin:6px 0"><i style="width:${g.pct}%"></i></div><div class="row"><button class="ghost" onclick="goalPct(${g.id},-10)">−10%</button><button class="ghost" onclick="goalPct(${g.id},10)">+10%</button><button class="del" onclick="delItem('goals',${g.id})">✕</button></div></div>`).join('')||'<p class="mut">Nenhuma meta nesta área ainda.</p>'}
+   <div class="form"><input id="gName_${k}" placeholder="Nova meta de ${n}"><div class="form2"><input id="gDate_${k}" type="date"><button class="btn" onclick="addAreaGoal('${k}')">Adicionar meta</button></div></div>
+   <div class="mut small" style="margin-top:14px">MISSÕES DA ÁREA</div>
+   ${ms.map(m=>{const key=m.freq==='diaria'?today():weekKey();const done=m.doneKey===key;return `<div class="item ${done?'done':''}"><button class="check" onclick="doneAreaMission(${m.id})">${done?'✓':''}</button><div class="t">${esc(m.name)}<div class="mut small">${m.freq==='diaria'?'📅 diária':'🗓️ semanal'}</div></div><span class="xp">+${m.xp}</span><button class="del" onclick="delItem('areaMissions',${m.id})">✕</button></div>`}).join('')}
+   <div class="form"><input id="amName_${k}" placeholder="Nova missão de ${n}"><div class="form2"><select id="amFreq_${k}"><option value="diaria">Diária</option><option value="semanal">Semanal</option></select><button class="btn" onclick="addAreaMission('${k}')">Adicionar missão</button></div></div>
+   </div>`;
+  });
+ }
+ if(tab==='missoes'){
+  h+=`<div class="card"><h2>🔁 Hábitos</h2>${S.habits.map(x=>`<div class="item ${x.last===today()?'done':''}"><button class="check" onclick="doneHabit(${x.id})">${x.last===today()?'✓':''}</button><div class="t">${esc(x.name)}<div class="mut small">🔥 sequência ${x.streak||0} dias</div></div><span class="xp">+${x.xp}</span><button class="del" onclick="delItem('habits',${x.id})">✕</button></div>`).join('')}
+  <div class="form"><input id="hName" placeholder="Novo hábito"><div class="form2"><select id="hArea">${AREAS.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('')}</select><button class="btn" onclick="addHabit()">Adicionar</button></div></div></div>`;
+  h+=`<div class="card"><h2>✅ Tarefas</h2>${S.tasks.map(x=>`<div class="item ${x.done?'done':''}"><button class="check" onclick="doneTask(${x.id})">${x.done?'✓':''}</button><div class="t">${esc(x.name)}</div><span class="xp">+15</span><button class="del" onclick="delItem('tasks',${x.id})">✕</button></div>`).join('')||'<p class="mut">Nenhuma tarefa. Adicione a próxima ação.</p>'}
+  <div class="form"><input id="tName" placeholder="Nova tarefa"><button class="btn" onclick="addTask()">Adicionar tarefa</button></div></div>`;
+  h+=`<div class="card"><h2>📚 Leituras e estudos</h2>${S.readings.map(r=>`<div style="margin:12px 0"><div class="row"><b>${esc(r.name)}</b><span class="xp">${r.pct}%</span></div><div class="mut small">${esc(r.detail||'')}</div><div class="bar" style="margin:6px 0"><i style="width:${r.pct}%"></i></div><div class="row"><button class="ghost" onclick="readingPct(${r.id},-5)">−5%</button><button class="ghost" onclick="readingPct(${r.id},5)">Li hoje +5% (+10 XP)</button><button class="del" onclick="delItem('readings',${r.id})">✕</button></div></div>`).join('')||'<p class="mut">Nenhuma leitura cadastrada.</p>'}
+  <div class="form"><input id="rdName" placeholder="Nova leitura/estudo"><button class="btn" onclick="addReading()">Adicionar leitura</button></div></div>`;
+  const days=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];const todayIdx=(new Date().getDay()+6)%7;
+  h+=`<div class="card"><h2>🗓️ Rotina semanal</h2><div class="grid7">${days.map((d,i)=>`<div class="day ${i===todayIdx?'today':''}"><b>${d}</b>${(S.routine[d]||[]).map(r=>`<div style="margin-top:4px">${esc(r)}</div>`).join('')}</div>`).join('')}</div>
+  <div class="form"><div class="form2"><select id="rDay">${days.map(d=>`<option>${d}</option>`).join('')}</select><input id="rName" placeholder="Bloco (ex.: Treino 21h)"></div><button class="ghost" onclick="addRoutine()">Adicionar à rotina</button></div></div>`;
+  h+=`<div class="card"><h2>🏁 Metas</h2>${S.goals.map(g=>`<div style="margin:12px 0"><div class="row"><b>${esc(g.name)}</b><span class="xp">${g.pct}%</span></div><div class="bar gold" style="margin:6px 0"><i style="width:${g.pct}%"></i></div><div class="row"><button class="ghost" onclick="goalPct(${g.id},-10)">−10%</button><button class="ghost" onclick="goalPct(${g.id},10)">+10%</button><button class="del" onclick="delItem('goals',${g.id})">✕</button></div></div>`).join('')}
+  <div class="form"><input id="gName" placeholder="Nova meta"><button class="btn" onclick="addGoal()">Adicionar meta</button></div></div>`;
+ }
+ if(tab==='corpo'){
+  h+=`<div class="card"><h2>💧 Água — meta 2,5L</h2><div class="cups">${[...Array(10)].map((_,i)=>`<button class="cup ${i<S.water.cups?'full':''}" onclick="setWater(${i+1})" aria-label="copo ${i+1}"></button>`).join('')}</div><p class="mut">${(S.water.cups*0.25).toFixed(2).replace('.',',')}L de 2,5L ${S.water.cups>=10?'• meta batida! +15 XP creditado ao completar':''}</p></div>`;
+  h+=`<div class="card"><h2>🍽️ Alimentação — meta ~3.000 kcal / 120g proteína</h2>
+  <div class="row"><span>Calorias</span><b>${kcal} / 3000</b></div><div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,kcal/30)}%"></i></div>
+  <div class="row"><span>Proteína</span><b>${prot}g / 120g</b></div><div class="bar gold" style="margin:6px 0"><i style="width:${Math.min(100,prot/1.2)}%"></i></div>
+  ${S.meals.list.map((m,i)=>`<div class="item"><div class="t">${esc(m.name)}</div><span class="mut">${m.kcal} kcal • ${m.prot}g</span><button class="del" onclick="S.meals.list.splice(${i},1);save();render()">✕</button></div>`).join('')}
+  <div class="form"><input id="mName" placeholder="Refeição (ex.: almoço)"><div class="form2"><input id="mKcal" type="number" placeholder="kcal"><input id="mProt" type="number" placeholder="proteína (g)"></div><button class="btn" onclick="addMeal()">Registrar refeição +5 XP</button></div></div>`;
+  h+=`<div class="card"><h2>🏋️ Plano de treino — seg/qua/sex 21h (em casa)</h2><p class="mut">Progressão: toda semana tente +1 ou +2 repetições por exercício; quando ficar fácil, use mochila com peso. Descanse 60–90s entre séries.</p>${S.workoutPlan.map(w=>`<div style="margin:14px 0"><div class="row"><b>${esc(w.day)} — ${esc(w.name)}</b><button class="del" onclick="delItem('workoutPlan',${w.id})">✕</button></div>${w.exercises.map((e,i)=>`<div class="item"><div class="t">${esc(e)}</div><button class="del" onclick="delExercise(${w.id},${i})">✕</button></div>`).join('')}<div class="form"><div class="form2"><input id="ex_${w.id}" placeholder="Adicionar exercício"><button class="ghost" onclick="addExercise(${w.id})">Adicionar</button></div><button class="btn" onclick="completePlan(${w.id})">Concluir este treino +25 XP</button></div></div>`).join('')}</div>`;
+  h+=`<div class="card"><h2>🏋️ Treinos concluídos</h2>${S.workouts.slice(-5).reverse().map(w=>`<div class="item"><div class="t">${esc(w.name)}</div><span class="mut">${w.d}</span></div>`).join('')||'<p class="mut">Nenhum treino registrado ainda.</p>'}
+  <div class="form"><input id="wName" placeholder="Treino de hoje (ex.: peito e tríceps)"><button class="btn" onclick="addWorkout()">Concluir treino +25 XP</button></div></div>`;
+  const last=S.weights[S.weights.length-1];
+  h+=`<div class="card"><h2>⚖️ Peso — rumo aos 70 kg</h2><div class="row"><b style="font-size:24px">${String(last.kg).replace('.',',')} kg</b><span class="mut">faltam ${Math.max(0,70-last.kg).toFixed(1).replace('.',',')} kg</span></div>
+  <div class="bar" style="margin:8px 0"><i style="width:${Math.min(100,Math.max(0,(last.kg-59)/11*100))}%"></i></div><p class="mut small">Ponto de partida editável — registre a pesagem real para começar.</p><canvas id="chWeight"></canvas>
+  <div class="form"><div class="form2"><input id="kg" type="number" step="0.1" placeholder="Peso de hoje (kg)"><button class="btn" onclick="addWeight()">Registrar</button></div></div></div>`;
+ }
+ if(tab==='financas'){
+  h+=`<div class="card"><h2>💰 Saldo do mês</h2><b style="font-size:30px;color:${saldo>=0?'var(--grn)':'var(--red)'}">${fmt(saldo)}</b>
+  <div class="mut">Entradas ${fmt(fin.filter(f=>f.type==='in').reduce((a,f)=>a+ +f.v,0))} • Saídas ${fmt(fin.filter(f=>f.type==='out').reduce((a,f)=>a+ +f.v,0))}</div></div>`;
+  h+=`<div class="card"><h2>Lançamentos</h2>${S.finance.slice(-12).reverse().map(f=>`<div class="item"><div class="t">${esc(f.name)}<div class="mut small">${f.d}</div></div><b style="color:${f.type==='in'?'var(--grn)':'var(--red)'}">${f.type==='in'?'+':'−'} ${fmt(f.v)}</b><button class="del" onclick="delItem('finance',${f.id})">✕</button></div>`).join('')||'<p class="mut">Nenhum lançamento ainda.</p>'}
+  <div class="form"><input id="fName" placeholder="Descrição (ex.: entregas, mercado)"><div class="form2"><input id="fV" type="number" step="0.01" placeholder="Valor"><select id="fType"><option value="in">Entrada</option><option value="out">Saída</option></select></div><button class="btn" onclick="addFinance()">Lançar +5 XP</button></div></div>`;
+ }
+ if(tab==='trofeus'){
+  h+=jewelShowcase();
+  h+=`<div class="card"><h2>🏆 Conquistas</h2>${ACH.map(([id,n])=>`<span class="badge ${S.achievements.includes(id)?'on':''}">${n}</span>`).join('')}
+  <p class="mut">${S.xp} XP total • nível ${L} • ${Object.keys(S.history).length} dias ativos • ${S.workouts.length} treinos</p></div>`;
+  h+=`<div class="card"><h2>🎁 Recompensas reais</h2><p class="mut">Você tem 🪙 ${S.coins} moedas. Complete missões e hábitos para ganhar mais.</p>
+  ${S.rewards.map(r=>`<div class="item"><div class="t">${esc(r.name)}</div><span class="xp">🪙 ${r.cost}</span><button class="ghost" onclick="redeem(${r.id})">Resgatar</button><button class="del" onclick="delItem('rewards',${r.id})">✕</button></div>`).join('')}
+  <div class="form"><div class="form2"><input id="rwName" placeholder="Recompensa"><input id="rwCost" type="number" placeholder="Custo em moedas"></div><button class="btn" onclick="addReward()">Adicionar recompensa</button></div></div>`;
+  h+=`<div class="card"><h2>📱 Instalar como app</h2><p class="mut">No Android (Chrome): menu ⋮ → <b>Instalar aplicativo</b> / Adicionar à tela inicial. Ele abre em tela cheia, funciona offline e seus dados ficam no aparelho. Se o botão abaixo aparecer, é um toque só.</p><button class="btn" id="btnInstall" style="display:none;width:100%" onclick="installApp()">Instalar EVOLUÇÃO</button></div>`;
+  h+=`<div class="card"><h2>⚙️ Seus dados (só neste aparelho)</h2>
+  <div class="form"><button class="ghost" onclick="exportData()">⬇️ Exportar backup JSON</button>
+  <label class="ghost" style="text-align:center;cursor:pointer">⬆️ Importar backup<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>
+  ${S.seeded?`<button class="ghost" onclick="clearExamples()">Limpar exemplos e começar do meu jeito</button>`:''}
+  <a class="ghost" style="text-align:center;text-decoration:none" href="privacidade.html">🔒 Política de privacidade</a>
+  <button class="danger" onclick="if(confirm('Apagar TODOS os dados do EVOLUÇÃO neste aparelho?')){localStorage.removeItem(KEY);location.reload()}">Apagar tudo</button></div></div>`;
+ }
+ document.getElementById('app').innerHTML=h;
+ if(tab==='inicio')chart('chWeek',week,'#22d3ee');
+ if(tab==='corpo')chart('chWeight',S.weights.map(w=>w.kg),'#fbbf24');
+}
+function acceptDay(){S.acceptedDate=today();save();gain(5,'disciplina')}
+function editObjective(k){const v=prompt('Objetivo grande desta área:',S.objectives[k]);if(v){S.objectives[k]=v;save();render()}}
+function addAreaGoal(k){const n=document.getElementById('gName_'+k).value.trim();if(!n)return;S.goals.push({id:Date.now(),name:n,pct:0,area:k,deadline:document.getElementById('gDate_'+k).value||''});save();render()}
+function addAreaMission(k){const n=document.getElementById('amName_'+k).value.trim();if(!n)return;const f=document.getElementById('amFreq_'+k).value;S.areaMissions.push({id:Date.now(),name:n,area:k,xp:f==='diaria'?15:30,freq:f,doneKey:''});save();render()}
+function doneAreaMission(id){const m=S.areaMissions.find(x=>x.id===id);if(!m)return;const key=m.freq==='diaria'?today():weekKey();if(m.doneKey===key)return;m.doneKey=key;save();gain(m.xp,m.area)}
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const b=document.getElementById('btnInstall');if(b)b.style.display='block'});
+function installApp(){if(deferredInstall){deferredInstall.prompt();deferredInstall=null}}
+function editFocus(){const v=prompt('Foco do dia:',S.focus);if(v){S.focus=v;save();render()}}
+function doneMission(id){const m=S.missions.find(x=>x.id===id);if(!m||m.done)return;m.done=true;save();gain(m.xp,m.area);if(S.missions.every(x=>x.done))confetti()}
+function openChest(){S.chestDate=today();const bonus=30+Math.floor(Math.random()*40);S.coins+=bonus;save();confetti();toast('🎁 Baú: +'+bonus+' moedas!');render()}
+function doneHabit(id){const x=S.habits.find(h=>h.id===id);if(!x||x.last===today())return;const y=new Date();y.setDate(y.getDate()-1);x.streak=(x.last===y.toISOString().slice(0,10)?(x.streak||0)+1:1);x.last=today();save();gain(x.xp,x.area)}
+function addHabit(){const n=document.getElementById('hName').value.trim();if(!n)return;S.habits.push({id:Date.now(),name:n,area:document.getElementById('hArea').value,xp:10,streak:0,last:''});save();render()}
+function addTask(){const n=document.getElementById('tName').value.trim();if(!n)return;S.tasks.push({id:Date.now(),name:n,done:false});save();render()}
+function doneTask(id){const x=S.tasks.find(t=>t.id===id);if(!x||x.done)return;x.done=true;save();gain(15,'disciplina')}
+function addRoutine(){const d=document.getElementById('rDay').value,n=document.getElementById('rName').value.trim();if(!n)return;(S.routine[d]=S.routine[d]||[]).push(n);save();render()}
+function addGoal(){const n=document.getElementById('gName').value.trim();if(!n)return;S.goals.push({id:Date.now(),name:n,pct:0,area:'disciplina'});save();render()}
+function goalPct(id,d){const g=S.goals.find(x=>x.id===id);const before=g.pct;g.pct=Math.max(0,Math.min(100,g.pct+d));save();if(g.pct>=100&&before<100){confetti();gain(50,g.area)}else render()}
+function setWater(n){const was=S.water.cups;S.water.cups=(S.water.cups===n?n-1:n);save();if(S.water.cups>=10&&was<10){confetti();gain(15,'corpo')}else render()}
+function addMeal(){const n=document.getElementById('mName').value.trim()||'Refeição';S.meals.list.push({name:n,kcal:+document.getElementById('mKcal').value||0,prot:+document.getElementById('mProt').value||0});save();gain(5,'corpo')}
+function readingPct(id,d){const r=S.readings.find(x=>x.id===id);if(!r)return;const before=r.pct;r.pct=Math.max(0,Math.min(100,r.pct+d));save();if(d>0&&r.pct>before)gain(10,r.area||'mente');else render()}
+function addReading(){const n=document.getElementById('rdName').value.trim();if(!n)return;S.readings.push({id:Date.now(),name:n,detail:'',pct:0,area:'mente'});save();render()}
+function addExercise(id){const w=S.workoutPlan.find(x=>x.id===id),n=document.getElementById('ex_'+id).value.trim();if(!w||!n)return;w.exercises.push(n);save();render()}
+function delExercise(id,i){const w=S.workoutPlan.find(x=>x.id===id);if(!w)return;w.exercises.splice(i,1);save();render()}
+function completePlan(id){const w=S.workoutPlan.find(x=>x.id===id);if(!w)return;S.workouts.push({name:w.name,d:today()});save();gain(25,'corpo')}
+function addWorkout(){const n=document.getElementById('wName').value.trim()||'Treino';S.workouts.push({name:n,d:today()});save();gain(25,'corpo')}
+function addWeight(){const v=parseFloat(document.getElementById('kg').value);if(!v)return;S.weights.push({d:today(),kg:v});save();gain(5,'corpo')}
+function addFinance(){const v=parseFloat(document.getElementById('fV').value);if(!v)return;S.finance.push({id:Date.now(),name:document.getElementById('fName').value.trim()||'Lançamento',v,type:document.getElementById('fType').value,d:today()});save();gain(5,'financas')}
+function addReward(){const n=document.getElementById('rwName').value.trim(),c=+document.getElementById('rwCost').value;if(!n||!c)return;S.rewards.push({id:Date.now(),name:n,cost:c});save();render()}
+function redeem(id){const r=S.rewards.find(x=>x.id===id);if(S.coins<r.cost){toast('Moedas insuficientes — faltam '+(r.cost-S.coins));return}if(confirm('Resgatar "'+r.name+'" por '+r.cost+' moedas?')){S.coins-=r.cost;save();confetti();toast('🎁 Resgatado: '+r.name);render()}}
+function delItem(k,id){S[k]=S[k].filter(x=>x.id!==id);save();render()}
+function clearExamples(){if(!confirm('Limpar tarefas, hábitos, metas, leituras, treinos e recompensas de exemplo? Seu XP e registros ficam.'))return;S.habits=[];S.goals=[];S.rewards=[];S.tasks=[];S.readings=[];S.workoutPlan=[];S.areaMissions=[];S.seeded=false;save();render()}
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='evolucao-backup-'+today()+'.json';a.click()}
+function importData(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{S=JSON.parse(t);migrate();render();showJewelQueue();toast('Backup importado')}catch(e){alert('Arquivo inválido')}})}
+migrate();
+render();
+showJewelQueue();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
