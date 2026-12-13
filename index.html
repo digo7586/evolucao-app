@@ -272,8 +272,10 @@ function jewelDashboard(){
   const prev=cur?cur.days:0,pct=Math.min(100,Math.round((count-prev)/(nxt.days-prev)*100));
   inner+=`<div style="margin-top:12px"><div class="row"><span class="mut">Próxima: <b style="color:${nxt.color}">${nxt.name}</b> (${nxt.days} dias)</span><span class="xp">faltam ${nxt.days-count} dia${nxt.days-count>1?'s':''}</span></div><div class="bar gold" style="margin-top:6px"><i style="width:${pct}%"></i></div></div>`;
  }else inner+=`<p class="mut" style="margin:10px 0 0">👑 Você alcançou a joia máxima. Agora é manter a lenda viva.</p>`;
- inner+=`<button class="ghost" style="width:100%;margin-top:12px" onclick="tab='trofeus';render()">Ver vitrine de joias 💎</button>`;
  return `<div class="card">${inner}</div>`;
+}
+function streakCard(){
+ return `<div class="card streak"><div class="fire">🔥</div><div style="flex:1"><b style="font-size:20px">${S.streak.count} dia${S.streak.count>1?'s':''} de ofensiva</b><div class="mut">Último acesso: ${S.streak.lastAccess===today()?'hoje':S.streak.lastAccess} • volte todo dia para manter</div></div><div style="text-align:center"><div class="frz">${'❄️'.repeat(S.streak.freezes)}${'⚫'.repeat(2-S.streak.freezes)}</div><div class="mut small">congelamentos ${S.streak.freezes}/2</div></div></div>`;
 }
 function jewelShowcase(){
  const cur=currentJewel(),count=S.streak.count;
@@ -368,8 +370,6 @@ function render(){
  if(tab==='inicio'){
   if(S.streakMsg)h+=`<div class="card" style="border-color:var(--gold)"><b>${esc(S.streakMsg)}</b><div style="margin-top:8px"><button class="ghost" onclick="S.streakMsg='';save();render()">Entendi</button></div></div>`;
   h+=`<div class="frase"><div class="tag">⚔️ FRASE DO DIA</div><p>“${esc(fraseDoDia())}”</p>${S.acceptedDate===today()?'<div class="mut">✅ Dia aceito. Agora cumpra.</div>':`<button class="btn" style="width:100%" onclick="acceptDay()">ACEITO O DIA +5 XP</button>`}</div>`;
-  h+=`<div class="card streak"><div class="fire">🔥</div><div style="flex:1"><b style="font-size:20px">${S.streak.count} dia${S.streak.count>1?'s':''} de ofensiva</b><div class="mut">Último acesso: ${S.streak.lastAccess===today()?'hoje':S.streak.lastAccess} • volte todo dia para manter</div></div><div style="text-align:center"><div class="frz">${'❄️'.repeat(S.streak.freezes)}${'⚫'.repeat(2-S.streak.freezes)}</div><div class="mut small">congelamentos ${S.streak.freezes}/2</div></div></div>`;
-  h+=jewelDashboard();
   h+=`<div class="card hero"><div class="ring"><svg width="104" height="104"><circle cx="52" cy="52" r="44" stroke="#14304f" stroke-width="9" fill="none"/><circle cx="52" cy="52" r="44" stroke="url(#g)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-pct/100)}"/><defs><linearGradient id="g"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg><div class="c"><span>NÍVEL</span><b>${L}</b></div></div>
   <div style="flex:1"><b style="font-size:18px">${RANKS[Math.min(RANKS.length-1,Math.floor(L/2))]}</b><div class="mut">${S.xp} XP • faltam ${next-S.xp} para o nível ${L+1}</div><div class="bar" style="margin-top:8px"><i style="width:${pct}%"></i></div>
   <div class="mut" style="margin-top:8px">🔥 ${Object.keys(S.history).length} dias ativos • 🪙 ${S.coins} moedas</div></div></div>`;
@@ -432,6 +432,8 @@ function render(){
   <div class="form"><input id="fName" placeholder="Descrição (ex.: entregas, mercado)"><div class="form2"><input id="fV" type="number" step="0.01" placeholder="Valor"><select id="fType"><option value="in">Entrada</option><option value="out">Saída</option></select></div><button class="btn" onclick="addFinance()">Lançar +5 XP</button></div></div>`;
  }
  if(tab==='trofeus'){
+  h+=streakCard();
+  h+=jewelDashboard();
   h+=jewelShowcase();
   h+=`<div class="card"><h2>🏆 Conquistas</h2>${ACH.map(([id,n])=>`<span class="badge ${S.achievements.includes(id)?'on':''}">${n}</span>`).join('')}
   <p class="mut">${S.xp} XP total • nível ${L} • ${Object.keys(S.history).length} dias ativos • ${S.workouts.length} treinos</p></div>`;
