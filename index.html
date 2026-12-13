@@ -16,6 +16,7 @@
 :root{--bg:#06121f;--bg2:#0a1c30;--card:#0d2338;--card2:#102a44;--line:#1b3a5c;--txt:#eaf4ff;--mut:#8fb3d9;--cy:#22d3ee;--bl:#2563eb;--gold:#fbbf24;--grn:#34d399;--red:#fb7185;--pur:#a78bfa}
 body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#123a63 0,transparent 60%),radial-gradient(700px 400px at -10% 10%,#0e2c4d 0,transparent 55%),var(--bg);color:var(--txt);padding-bottom:86px}
 header{position:sticky;top:0;z-index:30;padding:12px 14px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(6,18,31,.92);backdrop-filter:blur(12px)}
+.logoImg{width:46px;height:46px;border-radius:12px;object-fit:cover;background:#000;flex:none}
 .logo{font-size:22px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,#fff,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
 .sub{color:var(--mut);font-size:10px;letter-spacing:1px;white-space:nowrap}
 .topStats{display:flex;align-items:center;gap:6px;flex:0 0 auto}
@@ -104,7 +105,7 @@ canvas{width:100%;height:140px}
 </head>
 <body>
 <header>
-  <div><div class="logo">EVOLUÇÃO</div><div class="sub">SUA VIDA EM JOGO</div></div>
+  <div style="display:flex;align-items:center;gap:10px"><img class="logoImg" src="icon-192.png" alt="Logo Evolução: cérebro eletrizado com braços musculosos"><div><div class="logo">EVOLUÇÃO</div><div class="sub">SUA VIDA EM JOGO</div></div></div>
   <div class="topStats">
     <div class="statPill" title="Ofensiva diária" aria-label="Ofensiva diária"><span class="fireWrap">🔥<span class="fireNum" id="topStreak">0</span></span></div>
     <div class="statPill" id="topJewelPill" title="Joia atual"><span class="topJewel none" id="topJewel">💎</span></div>
