@@ -15,10 +15,16 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#06121f;--bg2:#0a1c30;--card:#0d2338;--card2:#102a44;--line:#1b3a5c;--txt:#eaf4ff;--mut:#8fb3d9;--cy:#22d3ee;--bl:#2563eb;--gold:#fbbf24;--grn:#34d399;--red:#fb7185;--pur:#a78bfa}
 body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#123a63 0,transparent 60%),radial-gradient(700px 400px at -10% 10%,#0e2c4d 0,transparent 55%),var(--bg);color:var(--txt);padding-bottom:86px}
-header{padding:20px 18px 6px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:26px;font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,#fff,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--mut);font-size:12px;letter-spacing:1px}
-.coins{background:linear-gradient(135deg,#3a2c07,#57430a);border:1px solid #8a6d1f;color:var(--gold);padding:8px 14px;border-radius:999px;font-weight:800}
+header{position:sticky;top:0;z-index:30;padding:12px 14px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(6,18,31,.92);backdrop-filter:blur(12px)}
+.logo{font-size:22px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,#fff,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.sub{color:var(--mut);font-size:10px;letter-spacing:1px;white-space:nowrap}
+.topStats{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.statPill{height:40px;min-width:42px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:#0a1f35;display:flex;align-items:center;justify-content:center}
+.fireWrap{position:relative;width:34px;height:34px;display:grid;place-items:center;font-size:31px;line-height:1}
+.fireNum{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);color:#fff;font-size:13px;font-weight:900;text-shadow:0 1px 3px #7c2d12,0 0 4px #7c2d12}
+.topJewel{font-size:24px;line-height:1;display:grid;place-items:center}
+.topJewel.none{filter:grayscale(1);opacity:.45}
+.coins{background:linear-gradient(135deg,#3a2c07,#57430a);border:1px solid #8a6d1f;color:var(--gold);padding:8px 11px;border-radius:999px;font-weight:800;white-space:nowrap}
 main{padding:10px 16px;max-width:560px;margin:0 auto}
 .card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 h2{font-size:15px;margin:0 0 12px;letter-spacing:1px;text-transform:uppercase;color:var(--cy)}
@@ -77,6 +83,12 @@ canvas{width:100%;height:140px}
 .frz{font-size:20px;letter-spacing:2px}
 .obj{font-size:17px;font-weight:800;line-height:1.4}
 .prazo{color:var(--gold);font-size:12px;font-weight:700}
+.steps{margin-top:6px}
+.step{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#0a1f35;border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:9px 11px;margin:6px 0;cursor:pointer;font-size:14px}
+.step .box{width:24px;height:24px;flex:0 0 24px;border-radius:8px;border:2px solid var(--cy);display:grid;place-items:center;color:#04121f;font-weight:900}
+.step.done{color:var(--mut)}
+.step.done .box{background:linear-gradient(135deg,var(--cy),var(--grn));border-color:transparent}
+.step.done .stepName{text-decoration:line-through}
 .jewels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .jewel{background:#0a1f35;border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}
 .jewel .jname{font-weight:800;font-size:13px;margin-top:4px}
@@ -93,7 +105,11 @@ canvas{width:100%;height:140px}
 <body>
 <header>
   <div><div class="logo">EVOLUÇÃO</div><div class="sub">SUA VIDA EM JOGO</div></div>
-  <div class="coins">🪙 <span id="coins">0</span></div>
+  <div class="topStats">
+    <div class="statPill" title="Ofensiva diária" aria-label="Ofensiva diária"><span class="fireWrap">🔥<span class="fireNum" id="topStreak">0</span></span></div>
+    <div class="statPill" id="topJewelPill" title="Joia atual"><span class="topJewel none" id="topJewel">💎</span></div>
+    <div class="coins">🪙 <span id="coins">0</span></div>
+  </div>
 </header>
 <main id="app"></main>
 <nav id="nav"></nav>
@@ -152,6 +168,23 @@ function tarefasPadrao(){return [
  {id:403,name:'Pesagem de segunda antes do café',done:false},
  {id:404,name:'Organizar a semana no domingo à noite',done:false}]}
 const emDias=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const passos=arr=>arr.map(name=>({name,done:false,rewarded:false}));
+function marcosPadrao(g){
+ const n=String(g.name||'').toLowerCase();
+ if(n.includes('70 kg'))return passos(['Pesagem inicial registrada','Bater 62 kg','Bater 65 kg','Bater 68 kg','Chegar a 70 kg']);
+ if(n.includes('cliente pagante'))return passos(['Prospectar 5 lojas','Demo feita','Proposta enviada','Cliente aceitou','Pagamento recebido']);
+ if(n.includes('reserva'))return passos(['Definir o valor da reserva','Guardar o primeiro valor','Chegar a um quarto da reserva','Chegar à metade da reserva','Reserva completa']);
+ if(n.includes('bíblia')||n.includes('biblia'))return passos(['7 dias seguidos de leitura','14 dias seguidos','21 dias seguidos','30 dias completos']);
+ if(n.includes('inglês')||n.includes('ingles'))return passos(['Estudar 15 min por 7 dias','Aprender 100 palavras','Primeira conversa curta','Conversar 10 min sem travar','Conversar com confiança']);
+ if(n.includes('ofensiva'))return passos(['3 dias de ofensiva','7 dias de ofensiva','14 dias de ofensiva','21 dias de ofensiva','30 dias sem quebrar']);
+ if(n.includes('família')||n.includes('familia'))return passos(['Reservar um dia na agenda','Primeiro dia inteiro em família','Repetir por 4 semanas','Virar hábito da casa']);
+ return passos(['Definir o primeiro passo','Começar de verdade','Chegar na metade','Revisar e ajustar o caminho','Meta concluída']);
+}
+function recalcGoal(g){
+ if(Array.isArray(g.steps)&&g.steps.length)g.pct=Math.round(g.steps.filter(s=>s.done).length/g.steps.length*100);
+ else g.pct=Math.max(0,Math.min(100,g.pct||0));
+ return g.pct;
+}
 function seed(){return {
  xp:0,coins:0,areaXp:{disciplina:0,corpo:0,mente:0,espiritual:0,negocios:0,financas:0,familia:0},objectives:{...OBJ_PADRAO},areaMissions:missoesPadrao(),streak:{count:0,freezes:2,lastAccess:'',lastEarn:0},acceptedDate:'',streakMsg:'',jewels:{unlocked:{},queue:[]},
  focus:'Fechar o primeiro cliente pagante',
@@ -165,13 +198,13 @@ function seed(){return {
  tasks:tarefasPadrao(),readings:leiturasPadrao(),workoutPlan:treinosPadrao(),missions:[],routine:{Seg:['Entregas','Treino 21h'],Ter:['Entregas','Inglês'],Qua:['Entregas','Treino 21h'],Qui:['Entregas','Prospectar'],Sex:['Entregas','Treino 21h'],Sáb:['Família','Organizar semana'],Dom:['Igreja','Descanso']},
  water:{date:today(),cups:0},meals:{date:today(),list:[]},workouts:[],
  weights:[{d:today(),kg:60.5}],finance:[],goals:[
-  {id:1,name:'Chegar a 70 kg',pct:0,area:'corpo',deadline:emDias(180)},
-  {id:2,name:'Primeiro cliente pagante do Cardápio',pct:0,area:'negocios',deadline:emDias(30)},
-  {id:3,name:'Reserva de emergência',pct:0,area:'financas',deadline:emDias(180)},
-  {id:4,name:'Ler a Bíblia todos os dias por 30 dias',pct:0,area:'espiritual',deadline:emDias(30)},
-  {id:5,name:'Conversar em inglês sem travar',pct:0,area:'mente',deadline:emDias(180)},
-  {id:6,name:'30 dias de ofensiva sem quebrar',pct:0,area:'disciplina',deadline:emDias(30)},
-  {id:7,name:'Um dia inteiro só para a família por semana',pct:0,area:'familia',deadline:emDias(90)}],
+  {id:1,name:'Chegar a 70 kg',pct:0,area:'corpo',deadline:emDias(180),steps:marcosPadrao({name:'Chegar a 70 kg'})},
+  {id:2,name:'Primeiro cliente pagante do Cardápio',pct:0,area:'negocios',deadline:emDias(30),steps:marcosPadrao({name:'Primeiro cliente pagante do Cardápio'})},
+  {id:3,name:'Reserva de emergência',pct:0,area:'financas',deadline:emDias(180),steps:marcosPadrao({name:'Reserva de emergência'})},
+  {id:4,name:'Ler a Bíblia todos os dias por 30 dias',pct:0,area:'espiritual',deadline:emDias(30),steps:marcosPadrao({name:'Ler a Bíblia todos os dias por 30 dias'})},
+  {id:5,name:'Conversar em inglês sem travar',pct:0,area:'mente',deadline:emDias(180),steps:marcosPadrao({name:'Conversar em inglês sem travar'})},
+  {id:6,name:'30 dias de ofensiva sem quebrar',pct:0,area:'disciplina',deadline:emDias(30),steps:marcosPadrao({name:'30 dias de ofensiva sem quebrar'})},
+  {id:7,name:'Um dia inteiro só para a família por semana',pct:0,area:'familia',deadline:emDias(90),steps:marcosPadrao({name:'Um dia inteiro só para a família por semana'})}],
  rewards:[{id:1,name:'Pizza no fim de semana',cost:200},{id:2,name:'Uma folga sem culpa',cost:350}],
  achievements:[],history:{},chestDate:'',seeded:true
 }}
@@ -182,7 +215,17 @@ function migrate(){
  if(!S.objectives)S.objectives={...OBJ_PADRAO};
  AREAS.forEach(([k])=>{if(!(k in S.areaXp))S.areaXp[k]=0;if(!S.objectives[k])S.objectives[k]=OBJ_PADRAO[k]});
  if(S.areaMissions===undefined)S.areaMissions=missoesPadrao();
- S.goals.forEach(g=>{if(g.deadline===undefined)g.deadline=''});
+ S.goals.forEach(g=>{
+  if(g.deadline===undefined)g.deadline='';
+  if(!Array.isArray(g.steps)||!g.steps.length){
+   const oldPct=Math.max(0,Math.min(100,g.pct||0));
+   g.steps=marcosPadrao(g);
+   const doneCount=Math.round(oldPct/100*g.steps.length);
+   g.steps.forEach((s,i)=>{s.done=i<doneCount;s.rewarded=s.done});
+  }
+  g.steps=g.steps.map(s=>typeof s==='string'?{name:s,done:false,rewarded:false}:{name:s.name||'Passo',done:!!s.done,rewarded:!!s.rewarded});
+  recalcGoal(g);
+ });
  if(!S.streak)S.streak={count:0,freezes:2,lastAccess:'',lastEarn:0};
  if(S.acceptedDate===undefined)S.acceptedDate='';
  if(S.readings===undefined)S.readings=leiturasPadrao();
@@ -295,9 +338,24 @@ function chart(id,data,color){
  x.stroke();x.fillStyle=color;
  data.forEach((v,i)=>{const px=20+i*(c.width-40)/Math.max(1,data.length-1),py=250-((v-min)/(max-min||1))*210;x.beginPath();x.arc(px,py,7,0,7);x.fill()});
 }
+function goalCard(g){
+ recalcGoal(g);
+ const done=g.steps.filter(s=>s.done).length;
+ return `<div style="margin:14px 0"><div class="row"><b>${esc(g.name)}</b><span class="xp">${g.pct}%</span></div>
+ ${g.deadline?`<div class="prazo">⏰ prazo: ${g.deadline.split('-').reverse().join('/')}</div>`:''}
+ <div class="bar gold" style="margin:6px 0"><i style="width:${g.pct}%"></i></div>
+ <div class="mut small">${done} de ${g.steps.length} passos concluídos — toque num passo quando ele acontecer.</div>
+ <div class="steps">${g.steps.map((s,i)=>`<button class="step ${s.done?'done':''}" onclick="toggleStep(${g.id},${i})"><span class="box">${s.done?'✓':''}</span><span class="stepName">${esc(s.name)}</span></button>`).join('')}</div>
+ <div class="form"><div class="form2"><input id="step_${g.id}" placeholder="Adicionar um passo"><button class="ghost" onclick="addStep(${g.id})">+ Passo</button></div>
+ <button class="del" style="align-self:flex-end" onclick="delItem('goals',${g.id})" aria-label="Excluir meta">Excluir meta ✕</button></div></div>`;
+}
 function render(){
  rollover();
  document.getElementById('coins').textContent=S.coins;
+ document.getElementById('topStreak').textContent=S.streak.count;
+ const topJ=currentJewel(),topJewelEl=document.getElementById('topJewel');
+ if(topJ){topJewelEl.className='topJewel';topJewelEl.innerHTML=jewelIcon(topJ,26);document.getElementById('topJewelPill').title='Joia atual: '+topJ.name}
+ else{topJewelEl.className='topJewel none';topJewelEl.textContent='💎';document.getElementById('topJewelPill').title='Nenhuma joia ainda — primeira aos 3 dias de ofensiva'}
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render()"><span class="ic">${t[1]}</span>${t[2]}</button>`).join('');
  const L=level(S.xp),cur=xpFor(L),next=xpFor(L+1),pct=Math.min(100,Math.round((S.xp-cur)/(next-cur)*100));
  const circ=2*Math.PI*44;
@@ -322,7 +380,7 @@ function render(){
   h+=`<div class="card"><h2>📈 XP da semana</h2><canvas id="chWeek"></canvas><div class="mut">Total: ${week.reduce((a,b)=>a+b,0)} XP nos últimos 7 dias</div></div>`;
  }
  if(tab==='areas'){
-  h+=`<div class="card"><h2>🧭 Áreas da vida</h2><p class="mut">Cada área tem um objetivo grande, metas com prazo e missões próprias. Toque em Editar para ajustar do seu jeito.</p></div>`;
+  h+=`<div class="card"><h2>🧭 Áreas da vida</h2><p class="mut">Cada área tem um objetivo grande, metas com prazo e missões próprias. <b>Complete os passos, a % sobe sozinha</b> — não precisa calcular nada.</p></div>`;
   AREAS.forEach(([k,n])=>{
    const x=S.areaXp[k]||0,l=level(x),p=Math.round((x-xpFor(l))/(xpFor(l+1)-xpFor(l))*100);
    const gs=S.goals.filter(g=>g.area===k);
@@ -330,8 +388,8 @@ function render(){
    h+=`<div class="card"><div class="row"><h2 style="margin:0">${n}</h2><span class="xp">Nv ${l} • ${x} XP</span></div>
    <div class="bar" style="margin:8px 0"><i style="width:${p}%"></i></div>
    <div class="mut small">OBJETIVO</div><div class="row"><div class="obj" style="flex:1">${esc(S.objectives[k])}</div><button class="ghost" onclick="editObjective('${k}')">Editar</button></div>
-   <div class="mut small" style="margin-top:14px">METAS</div>
-   ${gs.map(g=>`<div style="margin:10px 0"><div class="row"><b>${esc(g.name)}</b><span class="xp">${g.pct}%</span></div>${g.deadline?`<div class="prazo">⏰ prazo: ${g.deadline.split('-').reverse().join('/')}</div>`:''}<div class="bar gold" style="margin:6px 0"><i style="width:${g.pct}%"></i></div><div class="row"><button class="ghost" onclick="goalPct(${g.id},-10)">−10%</button><button class="ghost" onclick="goalPct(${g.id},10)">+10%</button><button class="del" onclick="delItem('goals',${g.id})">✕</button></div></div>`).join('')||'<p class="mut">Nenhuma meta nesta área ainda.</p>'}
+   <div class="mut small" style="margin-top:14px">METAS — complete os passos, a % sobe sozinha</div>
+   ${gs.map(goalCard).join('')||'<p class="mut">Nenhuma meta nesta área ainda.</p>'}
    <div class="form"><input id="gName_${k}" placeholder="Nova meta de ${n}"><div class="form2"><input id="gDate_${k}" type="date"><button class="btn" onclick="addAreaGoal('${k}')">Adicionar meta</button></div></div>
    <div class="mut small" style="margin-top:14px">MISSÕES DA ÁREA</div>
    ${ms.map(m=>{const key=m.freq==='diaria'?today():weekKey();const done=m.doneKey===key;return `<div class="item ${done?'done':''}"><button class="check" onclick="doneAreaMission(${m.id})">${done?'✓':''}</button><div class="t">${esc(m.name)}<div class="mut small">${m.freq==='diaria'?'📅 diária':'🗓️ semanal'}</div></div><span class="xp">+${m.xp}</span><button class="del" onclick="delItem('areaMissions',${m.id})">✕</button></div>`}).join('')}
@@ -349,7 +407,7 @@ function render(){
   const days=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];const todayIdx=(new Date().getDay()+6)%7;
   h+=`<div class="card"><h2>🗓️ Rotina semanal</h2><div class="grid7">${days.map((d,i)=>`<div class="day ${i===todayIdx?'today':''}"><b>${d}</b>${(S.routine[d]||[]).map(r=>`<div style="margin-top:4px">${esc(r)}</div>`).join('')}</div>`).join('')}</div>
   <div class="form"><div class="form2"><select id="rDay">${days.map(d=>`<option>${d}</option>`).join('')}</select><input id="rName" placeholder="Bloco (ex.: Treino 21h)"></div><button class="ghost" onclick="addRoutine()">Adicionar à rotina</button></div></div>`;
-  h+=`<div class="card"><h2>🏁 Metas</h2>${S.goals.map(g=>`<div style="margin:12px 0"><div class="row"><b>${esc(g.name)}</b><span class="xp">${g.pct}%</span></div><div class="bar gold" style="margin:6px 0"><i style="width:${g.pct}%"></i></div><div class="row"><button class="ghost" onclick="goalPct(${g.id},-10)">−10%</button><button class="ghost" onclick="goalPct(${g.id},10)">+10%</button><button class="del" onclick="delItem('goals',${g.id})">✕</button></div></div>`).join('')}
+  h+=`<div class="card"><h2>🏁 Metas</h2><p class="mut"><b>Complete os passos, a % sobe sozinha.</b> Cada meta é dividida em passos: quando um passo acontecer de verdade, toque nele para marcar. Ex.: no Cardápio, só marque <b>“Pagamento recebido”</b> quando o cliente do Cardápio pagar — aí a meta fecha em 100%.</p>${S.goals.map(goalCard).join('')}
   <div class="form"><input id="gName" placeholder="Nova meta"><button class="btn" onclick="addGoal()">Adicionar meta</button></div></div>`;
  }
  if(tab==='corpo'){
@@ -394,7 +452,7 @@ function render(){
 }
 function acceptDay(){S.acceptedDate=today();save();gain(5,'disciplina')}
 function editObjective(k){const v=prompt('Objetivo grande desta área:',S.objectives[k]);if(v){S.objectives[k]=v;save();render()}}
-function addAreaGoal(k){const n=document.getElementById('gName_'+k).value.trim();if(!n)return;S.goals.push({id:Date.now(),name:n,pct:0,area:k,deadline:document.getElementById('gDate_'+k).value||''});save();render()}
+function addAreaGoal(k){const n=document.getElementById('gName_'+k).value.trim();if(!n)return;S.goals.push({id:Date.now(),name:n,pct:0,area:k,deadline:document.getElementById('gDate_'+k).value||'',steps:marcosPadrao({name:n,area:k})});save();render()}
 function addAreaMission(k){const n=document.getElementById('amName_'+k).value.trim();if(!n)return;const f=document.getElementById('amFreq_'+k).value;S.areaMissions.push({id:Date.now(),name:n,area:k,xp:f==='diaria'?15:30,freq:f,doneKey:''});save();render()}
 function doneAreaMission(id){const m=S.areaMissions.find(x=>x.id===id);if(!m)return;const key=m.freq==='diaria'?today():weekKey();if(m.doneKey===key)return;m.doneKey=key;save();gain(m.xp,m.area)}
 let deferredInstall=null;
@@ -408,8 +466,22 @@ function addHabit(){const n=document.getElementById('hName').value.trim();if(!n)
 function addTask(){const n=document.getElementById('tName').value.trim();if(!n)return;S.tasks.push({id:Date.now(),name:n,done:false});save();render()}
 function doneTask(id){const x=S.tasks.find(t=>t.id===id);if(!x||x.done)return;x.done=true;save();gain(15,'disciplina')}
 function addRoutine(){const d=document.getElementById('rDay').value,n=document.getElementById('rName').value.trim();if(!n)return;(S.routine[d]=S.routine[d]||[]).push(n);save();render()}
-function addGoal(){const n=document.getElementById('gName').value.trim();if(!n)return;S.goals.push({id:Date.now(),name:n,pct:0,area:'disciplina'});save();render()}
-function goalPct(id,d){const g=S.goals.find(x=>x.id===id);const before=g.pct;g.pct=Math.max(0,Math.min(100,g.pct+d));save();if(g.pct>=100&&before<100){confetti();gain(50,g.area)}else render()}
+function addGoal(){const n=document.getElementById('gName').value.trim();if(!n)return;S.goals.push({id:Date.now(),name:n,pct:0,area:'disciplina',deadline:'',steps:marcosPadrao({name:n,area:'disciplina'})});save();render()}
+function toggleStep(id,i){
+ const g=S.goals.find(x=>x.id===id);if(!g||!g.steps[i])return;
+ const before=recalcGoal(g),s=g.steps[i];
+ s.done=!s.done;recalcGoal(g);save();
+ if(s.done&&!s.rewarded){
+  s.rewarded=true;save();
+  if(g.pct>=100&&before<100){confetti();gain(50,g.area);toast('🏁 Meta concluída: '+g.name)}
+  else gain(10,g.area);
+ }else render();
+}
+function addStep(id){
+ const g=S.goals.find(x=>x.id===id),inp=document.getElementById('step_'+id);
+ if(!g||!inp)return;const n=inp.value.trim();if(!n)return;
+ g.steps.push({name:n,done:false,rewarded:false});recalcGoal(g);save();render();
+}
 function setWater(n){const was=S.water.cups;S.water.cups=(S.water.cups===n?n-1:n);save();if(S.water.cups>=10&&was<10){confetti();gain(15,'corpo')}else render()}
 function addMeal(){const n=document.getElementById('mName').value.trim()||'Refeição';S.meals.list.push({name:n,kcal:+document.getElementById('mKcal').value||0,prot:+document.getElementById('mProt').value||0});save();gain(5,'corpo')}
 function readingPct(id,d){const r=S.readings.find(x=>x.id===id);if(!r)return;const before=r.pct;r.pct=Math.max(0,Math.min(100,r.pct+d));save();if(d>0&&r.pct>before)gain(10,r.area||'mente');else render()}
