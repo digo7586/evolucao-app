@@ -447,6 +447,7 @@ function render(){
   <label class="ghost" style="text-align:center;cursor:pointer">⬆️ Importar backup<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>
   ${S.seeded?`<button class="ghost" onclick="clearExamples()">Limpar exemplos e começar do meu jeito</button>`:''}
   <a class="ghost" style="text-align:center;text-decoration:none" href="privacidade.html">🔒 Política de privacidade</a>
+  <p class="mut" style="text-align:center;margin:4px 0 0">DomingosTech &amp; Code</p>
   <button class="danger" onclick="if(confirm('Apagar TODOS os dados do EVOLUÇÃO neste aparelho?')){localStorage.removeItem(KEY);location.reload()}">Apagar tudo</button></div></div>`;
  }
  document.getElementById('app').innerHTML=h;
